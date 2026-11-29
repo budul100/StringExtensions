@@ -1,16 +1,17 @@
 # StringExtensions
 
+[![NuGet](https://img.shields.io/nuget/v/budul.StringExtensions.svg)](https://www.nuget.org/packages/budul.StringExtensions) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Multiple extension methods to adjust or manipulate strings.
-
-[![NuGet](https://img.shields.io/nuget/v/budul.StringExtensions.svg)](https://www.nuget.org/packages/budul.StringExtensions)
-
-The package targets **.NET 10** only and has nullable reference types enabled.
 
 ## Installation
 
-```
+```powershell
 dotnet add package budul.StringExtensions
 ```
+
+Targets `net10.0`.
+Nullable reference types are enabled.
 
 ```csharp
 using StringExtensions;
@@ -84,6 +85,15 @@ new[] { "AB1", "AB2" }.GetCommon();             // "AB"
 * `Shrink()` without a maximum length no longer returns an empty string. A negative maximum length throws.
 * `Truncate(maxLength, extension)` leaves strings untouched that fit into `maxLength`.
 * `ToStandardChars` maps `Ð`/`ð` to `D`/`d` (formerly `E`/`e`).
+
+## Build and test
+
+```powershell
+dotnet build
+dotnet test
+```
+
+The tests use xUnit.net v3 on Microsoft.Testing.Platform, the runner is configured in `global.json`. The culture-specific tests need ICU culture data, so `InvariantGlobalization` must not be enabled (relevant for minimal Linux containers).
 
 ## License
 

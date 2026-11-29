@@ -1,21 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <AnalysisLevel>latest-recommended</AnalysisLevel>
     <Version>2.1.0</Version>
-    <Authors>budul</Authors>
     <PackageId>budul.StringExtensions</PackageId>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RepositoryUrl>https://github.com/budul100/StringExtensions</RepositoryUrl>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
-    <PackageTags>String, String extensions, String helpers</PackageTags>
     <Description>Multiple extension methods to adjust or manipulate strings</Description>
+    <PackageTags>string;string-extensions;string-helpers</PackageTags>
+    <PackageProjectUrl>https://github.com/budul100/StringExtensions</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/budul100/StringExtensions</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+  </PropertyGroup>
+
+  <!-- Public methods have no XML docs yet, silence CS1591 until they do -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
