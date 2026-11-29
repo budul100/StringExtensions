@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/Additionals/">
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="StringExtensions/StringExtensions.csproj" />
+  <Project Path="StringExtensionsTests/StringExtensionsTests.csproj" />
+</Solution>
