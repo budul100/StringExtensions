@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using StringExtensions;
 using Xunit;
 
@@ -9,17 +9,7 @@ public class TruncateTests
     #region Public Methods
 
     [Fact]
-    public void TruncateNull()
-    {
-        Assert.Null(((string?)null).Truncate(5));
-
-        Assert.Null(((string?)null).Truncate(
-            maxLength: 5,
-            extension: "..."));
-    }
-
-    [Fact]
-    public void TruncateWithEnoughLength()
+    public void Truncate_EnoughLength_ReturnsUnchanged()
     {
         var text = "Ulm Hbf";
         var result = text.Truncate(20);
@@ -30,7 +20,7 @@ public class TruncateTests
     }
 
     [Fact]
-    public void TruncateWithExtensionAndEnoughLength()
+    public void Truncate_ExtensionAndEnoughLength_ReturnsUnchanged()
     {
         var result = "Ulm Hbf".Truncate(
             maxLength: 5,
@@ -42,7 +32,7 @@ public class TruncateTests
     }
 
     [Fact]
-    public void TruncateWithExtensionAndExactLength()
+    public void Truncate_ExtensionAndExactLength_ReturnsUnchanged()
     {
         // The text fits into the maximum length, so the extension must not be applied
         var text = "Ulm Hbf";
@@ -57,7 +47,7 @@ public class TruncateTests
     }
 
     [Fact]
-    public void TruncateWithExtensionAndNotEnoughLength()
+    public void Truncate_ExtensionAndNotEnoughLength_AppendsExtension()
     {
         var result = "Ulm Hbf".Truncate(
             maxLength: 2,
@@ -69,7 +59,7 @@ public class TruncateTests
     }
 
     [Fact]
-    public void TruncateWithInvalidArguments()
+    public void Truncate_InvalidArguments_ThrowsArgumentException()
     {
         Assert.Throws<ArgumentException>(() => "Ulm Hbf".Truncate(0));
 
@@ -79,7 +69,17 @@ public class TruncateTests
     }
 
     [Fact]
-    public void TruncateWithoutShrink()
+    public void Truncate_Null_ReturnsNull()
+    {
+        Assert.Null(((string?)null).Truncate(5));
+
+        Assert.Null(((string?)null).Truncate(
+            maxLength: 5,
+            extension: "..."));
+    }
+
+    [Fact]
+    public void Truncate_WithoutShrink_CutsAtMaxLength()
     {
         var result = "Ulm Hbf".Truncate(5);
 
@@ -89,7 +89,7 @@ public class TruncateTests
     }
 
     [Fact]
-    public void TruncateWithShrink()
+    public void Truncate_WithShrink_ShrinksBeforeCutting()
     {
         var result = "Ulm Hbf".Truncate(
             maxLength: 5,

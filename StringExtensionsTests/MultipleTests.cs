@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using StringExtensions;
 using Xunit;
 
@@ -9,19 +9,6 @@ public class MultipleTests
     #region Public Methods
 
     [Theory]
-    [InlineData("a", "b", "a,b")]
-    [InlineData(null, "b", "b")]
-    [InlineData("a", " ", "a")]
-    [InlineData("a", null, "a")]
-    [InlineData(null, null, "")]
-    public void Add(string? given, string? value, string expected)
-    {
-        Assert.Equal(
-            expected: expected,
-            actual: given.Add(value));
-    }
-
-    [Theory]
     [InlineData(null, "test", "test")]
     [InlineData(null, null, "")]
     [InlineData("a,b", "b", "a,b")]
@@ -29,7 +16,7 @@ public class MultipleTests
     [InlineData("abc,d", "ab", "abc,d,ab")]
     [InlineData("a, b", " b ", "a, b")]
     [InlineData("abc", " ", "abc")]
-    public void AddOnce(string? given, string? value, string expected)
+    public void AddOnce_GivenAndValue_AddsValueOnlyOnce(string? given, string? value, string expected)
     {
         Assert.Equal(
             expected: expected,
@@ -37,7 +24,7 @@ public class MultipleTests
     }
 
     [Fact]
-    public void AddOnceWithLineBreakDelimiter()
+    public void AddOnce_LineBreakDelimiter_AddsValueOnlyOnce()
     {
         var result = "a\nb".AddOnce(
             value: "c",
@@ -48,8 +35,21 @@ public class MultipleTests
             actual: result);
     }
 
+    [Theory]
+    [InlineData("a", "b", "a,b")]
+    [InlineData(null, "b", "b")]
+    [InlineData("a", " ", "a")]
+    [InlineData("a", null, "a")]
+    [InlineData(null, null, "")]
+    public void Add_GivenAndValue_ReturnsJoinedValue(string? given, string? value, string expected)
+    {
+        Assert.Equal(
+            expected: expected,
+            actual: given.Add(value));
+    }
+
     [Fact]
-    public void GetCommonWithDuplicatedSubStrings()
+    public void GetCommon_DuplicatedSubStrings_ReturnsNull()
     {
         var list = new string[]
         {
@@ -61,7 +61,7 @@ public class MultipleTests
     }
 
     [Fact]
-    public void GetCommonWithFullDifference()
+    public void GetCommon_FullDifference_ReturnsNull()
     {
         var list = new string?[]
         {
@@ -74,7 +74,7 @@ public class MultipleTests
     }
 
     [Fact]
-    public void GetCommonWithInnerDifference()
+    public void GetCommon_InnerDifference_ReturnsNull()
     {
         var list = new string[]
         {
@@ -86,13 +86,13 @@ public class MultipleTests
     }
 
     [Fact]
-    public void GetCommonWithNull()
+    public void GetCommon_NullValues_ReturnsNull()
     {
         Assert.Null(((IEnumerable<string>?)null).GetCommon());
     }
 
     [Fact]
-    public void GetCommonWithNumberAtEnd()
+    public void GetCommon_NumberAtEnd_ReturnsPrefix()
     {
         var list = new string[]
         {
@@ -106,7 +106,7 @@ public class MultipleTests
     }
 
     [Fact]
-    public void GetCommonWithNumberAtFront()
+    public void GetCommon_NumberAtFront_ReturnsNull()
     {
         var list = new string[]
         {
@@ -118,7 +118,7 @@ public class MultipleTests
     }
 
     [Fact]
-    public void GetCommonWithPartDifference()
+    public void GetCommon_PartDifference_ReturnsCommonPart()
     {
         var list = new string?[]
         {
@@ -137,7 +137,7 @@ public class MultipleTests
     }
 
     [Fact]
-    public void GetCommonWithSame()
+    public void GetCommon_SameValues_ReturnsValue()
     {
         var list = new string[]
         {
@@ -151,7 +151,7 @@ public class MultipleTests
     }
 
     [Fact]
-    public void JoinEnumerable()
+    public void Join_Enumerable_ReturnsJoinedText()
     {
         var values = new string?[] { "a", " ", null, " b " };
 
@@ -165,7 +165,7 @@ public class MultipleTests
     }
 
     [Fact]
-    public void JoinParams()
+    public void Join_Params_ReturnsJoinedText()
     {
         Assert.Equal(
             expected: "a,b",
@@ -182,7 +182,7 @@ public class MultipleTests
     [InlineData("ab", 0, "")]
     [InlineData("ab", -1, "")]
     [InlineData(null, 3, "")]
-    public void Repeat(string? value, int count, string expected)
+    public void Repeat_ValueAndCount_ReturnsRepeatedText(string? value, int count, string expected)
     {
         Assert.Equal(
             expected: expected,

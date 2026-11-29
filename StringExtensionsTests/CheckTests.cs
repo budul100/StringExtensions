@@ -1,4 +1,4 @@
-﻿using StringExtensions;
+using StringExtensions;
 using Xunit;
 
 namespace StringExtensionsTests;
@@ -15,7 +15,7 @@ public class CheckTests
     [InlineData(null, false)]
     [InlineData("111", true)]
     [InlineData("١٢٣", false)] // Arabic-Indic digits are no ASCII digits
-    public void IsAllDigits(string? value, bool expected)
+    public void IsAllDigits_Value_ReturnsExpected(string? value, bool expected)
     {
         Assert.Equal(
             expected: expected,
@@ -33,7 +33,7 @@ public class CheckTests
     [InlineData("1a", true)]
     [InlineData("a1", true)]
     [InlineData("ab12cd", true)]
-    public void IsConsecutiveDigits(string? value, bool expected)
+    public void IsConsecutiveDigits_Value_ReturnsExpected(string? value, bool expected)
     {
         Assert.Equal(
             expected: expected,
@@ -46,7 +46,7 @@ public class CheckTests
     [InlineData(" ", "a", true)]
     [InlineData("a", "a", true)]
     [InlineData("a", "b", false)]
-    public void IsEqualOrEmpty(string? current, string? other, bool expected)
+    public void IsEqualOrEmpty_Values_ReturnsExpected(string? current, string? other, bool expected)
     {
         Assert.Equal(
             expected: expected,

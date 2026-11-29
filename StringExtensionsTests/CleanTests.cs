@@ -1,4 +1,4 @@
-﻿using StringExtensions;
+using StringExtensions;
 using Xunit;
 
 namespace StringExtensionsTests;
@@ -14,7 +14,7 @@ public class CleanTests
     #region Public Methods
 
     [Fact]
-    public void RemoveAccents()
+    public void RemoveAccents_AccentedText_ReturnsPlainText()
     {
         var result = Given.RemoveAccents();
 
@@ -27,11 +27,17 @@ public class CleanTests
     [InlineData("Ulm Hbf")]
     [InlineData("")]
     [InlineData(" ")]
-    public void RemoveAccentsWithoutAccents(string value)
+    public void RemoveAccents_WithoutAccents_ReturnsSameInstance(string value)
     {
         Assert.Same(
             expected: value,
             actual: value.RemoveAccents());
+    }
+
+    [Fact]
+    public void ToCamelCases_Null_ReturnsNull()
+    {
+        Assert.Null(((string?)null).ToCamelCases());
     }
 
     [Theory]
@@ -40,7 +46,7 @@ public class CleanTests
     [InlineData("Abcdef", "Abcdef")]
     [InlineData("a", "A")]
     [InlineData("  aBC ", "Abc")]
-    public void ToCamelCases(string value, string expected)
+    public void ToCamelCases_Value_ReturnsCamelCase(string value, string expected)
     {
         Assert.Equal(
             expected: expected,
@@ -48,13 +54,15 @@ public class CleanTests
     }
 
     [Fact]
-    public void ToCamelCasesWithNull()
+    public void ToStandardChars_MixedContent_ReplacesOnlySpecialChars()
     {
-        Assert.Null(((string?)null).ToCamelCases());
+        Assert.Equal(
+            expected: "Zurich Dorf 12!",
+            actual: "Zürich Ðorf 12!".ToStandardChars());
     }
 
     [Fact]
-    public void ToStandardChars()
+    public void ToStandardChars_SpecialChars_ReturnsStandardChars()
     {
         var result = Given.ToStandardChars();
 
@@ -63,19 +71,11 @@ public class CleanTests
             actual: result);
     }
 
-    [Fact]
-    public void ToStandardCharsWithMixedContent()
-    {
-        Assert.Equal(
-            expected: "Zurich Dorf 12!",
-            actual: "Zürich Ðorf 12!".ToStandardChars());
-    }
-
     [Theory]
     [InlineData("Ulm Hbf")]
     [InlineData("")]
     [InlineData(" ")]
-    public void ToStandardCharsWithoutReplacements(string value)
+    public void ToStandardChars_WithoutReplacements_ReturnsSameInstance(string value)
     {
         Assert.Same(
             expected: value,

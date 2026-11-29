@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using StringExtensions;
 using Xunit;
 
@@ -9,7 +9,7 @@ public class ShrinkTests
     #region Public Methods
 
     [Fact]
-    public void LevelLengthes()
+    public void Shrink_MaxLength_ShrinksLevelByLevel()
     {
         var result = "Banovce nad Bebravou".Shrink(8);
 
@@ -19,23 +19,13 @@ public class ShrinkTests
     }
 
     [Fact]
-    public void NegativeMaxLength()
+    public void Shrink_NegativeMaxLength_ThrowsArgumentException()
     {
         Assert.Throws<ArgumentException>(() => "Ulm Hbf".Shrink(-1));
     }
 
     [Fact]
-    public void ShrinkWhitespace()
-    {
-        var result = "Ulm Hbf".Shrink(10);
-
-        Assert.DoesNotContain(
-            expectedSubstring: " ",
-            actualString: result);
-    }
-
-    [Fact]
-    public void ToCamelCases()
+    public void Shrink_ToCamelCases_ReturnsCamelCasedText()
     {
         var result = "Banovce nad Bebravou".Shrink(
             maxLength: 8,
@@ -47,7 +37,7 @@ public class ShrinkTests
     }
 
     [Fact]
-    public void VowelAtBegin()
+    public void Shrink_VowelAtWordBegin_ReturnsExpectedText()
     {
         var result = "Ianka pri Nitre".Shrink(8);
 
@@ -57,7 +47,7 @@ public class ShrinkTests
     }
 
     [Fact]
-    public void VowelAtInner()
+    public void Shrink_VowelInsideWord_ReturnsExpectedText()
     {
         var result = "Medzibrodie nad Oravou".Shrink(8);
 
@@ -67,7 +57,17 @@ public class ShrinkTests
     }
 
     [Fact]
-    public void WithoutMaxLength()
+    public void Shrink_Whitespace_RemovesWhitespace()
+    {
+        var result = "Ulm Hbf".Shrink(10);
+
+        Assert.DoesNotContain(
+            expectedSubstring: " ",
+            actualString: result);
+    }
+
+    [Fact]
+    public void Shrink_WithoutMaxLength_RemovesWhitespaceAndVowels()
     {
         Assert.Equal(
             expected: "UlmHbf",
