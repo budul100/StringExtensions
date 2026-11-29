@@ -1,32 +1,57 @@
-﻿using NUnit.Framework;
-using StringExtensions;
+﻿using StringExtensions;
+using Xunit;
 
-namespace StringExtensionsTests
+namespace StringExtensionsTests;
+
+public class CheckTests
 {
-    public class CheckTests
+    #region Public Methods
+
+    [Theory]
+    [InlineData("a1", false)]
+    [InlineData("aaa", false)]
+    [InlineData("", false)]
+    [InlineData(" ", false)]
+    [InlineData(null, false)]
+    [InlineData("111", true)]
+    [InlineData("١٢٣", false)] // Arabic-Indic digits are no ASCII digits
+    public void IsAllDigits(string? value, bool expected)
     {
-        #region Public Methods
-
-        [Test]
-        public void IsAllDigits()
-        {
-            Assert.IsFalse("a1".IsAllDigits());
-            Assert.IsFalse("aaa".IsAllDigits());
-            Assert.IsFalse(string.Empty.IsAllDigits());
-            Assert.IsTrue("111".IsAllDigits());
-        }
-
-        [Test]
-        public void IsConsecutiveDigits()
-        {
-            Assert.IsFalse("1a1".IsConsecutiveDigits());
-            Assert.IsFalse("aaa".IsConsecutiveDigits());
-            Assert.IsFalse(string.Empty.IsConsecutiveDigits());
-            Assert.IsTrue("111".IsConsecutiveDigits());
-            Assert.IsTrue("1a".IsConsecutiveDigits());
-            Assert.IsTrue("a1".IsConsecutiveDigits());
-        }
-
-        #endregion Public Methods
+        Assert.Equal(
+            expected: expected,
+            actual: value.IsAllDigits());
     }
+
+    [Theory]
+    [InlineData("1a1", false)]
+    [InlineData("1ab1", false)]
+    [InlineData("1a b2", false)]
+    [InlineData("aaa", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    [InlineData("111", true)]
+    [InlineData("1a", true)]
+    [InlineData("a1", true)]
+    [InlineData("ab12cd", true)]
+    public void IsConsecutiveDigits(string? value, bool expected)
+    {
+        Assert.Equal(
+            expected: expected,
+            actual: value.IsConsecutiveDigits());
+    }
+
+    [Theory]
+    [InlineData(null, "a", true)]
+    [InlineData("a", null, true)]
+    [InlineData(" ", "a", true)]
+    [InlineData("a", "a", true)]
+    [InlineData("a", "b", false)]
+    public void IsEqualOrEmpty(string? current, string? other, bool expected)
+    {
+        Assert.Equal(
+            expected: expected,
+            actual: current.IsEqualOrEmpty(other));
+    }
+
+    #endregion Public Methods
 }

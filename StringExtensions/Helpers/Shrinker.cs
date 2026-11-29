@@ -1,128 +1,115 @@
-﻿using StringExtensions.Models;
-using System;
-using System.Collections.Generic;
+﻿using System;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
+using StringExtensions.Models;
 
-namespace StringExtensions.Helpers
+namespace StringExtensions.Helpers;
+
+internal static partial class Shrinker
 {
-    internal static class Shrinker
+    #region Private Fields
+
+    private const string ShrinkRemovePattern = @"(?<!\b[aeiuoáăâäàāąåãæéĕěêëėèēęíĭîïìīįĩóŏôöòōøõőůúŭûüűùūųũ]*)[aeiouáăâäàāąåãæéĕěêëėèēęíĭîïìīįĩóŏôöòōøõőůúŭûüűùūųũ]|\s|\<\>";
+    private const string ShrinkSplitAtPattern = @"[_\W]";
+
+    #endregion Private Fields
+
+    #region Public Methods
+
+    public static string GetShrinked(this string? value, int maxLength, bool leaveWhitespaces = false,
+        bool toCamelCases = false)
     {
-        #region Private Fields
+        var parts = GetParts(
+            value: value,
+            maxLength: maxLength,
+            leaveWhitespaces: leaveWhitespaces);
 
-        private const string ShrinkRemove = @"(?<!\b[aeiuoáăâäàāąåãæéĕěêëėèēęíĭîïìīįĩóŏôöòōøõőůúŭûüűùūųũ]*)[aeiouáăâäàāąåãæéĕěêëėèēęíĭîïìīįĩóŏôöòōøõőůúŭûüűùūųũ]|\s|\<\>";
-        private const string ShrinkSplitAt = @"[_\W]";
+        SetShrinkeds(
+            parts: parts,
+            maxLength: maxLength,
+            toCamelCases: toCamelCases);
 
-        #endregion Private Fields
+        var result = string.Concat(parts.Select(p => p.Shrinked));
 
-        #region Public Methods
+        return result;
+    }
 
-        public static string GetShrinked(this string value, int maxLength, bool leaveWhitespaces = false,
-            bool toCamelCases = false)
+    #endregion Public Methods
+
+    #region Private Methods
+
+    private static Part[] GetParts(string? value, int maxLength, bool leaveWhitespaces)
+    {
+        var input = value?.Trim();
+
+        var result = Array.Empty<Part>();
+
+        if (!input.IsEmpty()
+            && (!leaveWhitespaces || maxLength == 0 || input.Length > maxLength))
         {
-            var parts = GetParts(
-                value: value,
-                maxLength: maxLength,
-                leaveWhitespaces: leaveWhitespaces).ToArray();
-            SetShrinkeds(
-                parts: parts,
-                maxLength: maxLength,
-                toCamelCases: toCamelCases);
-
-            var result = GetOutput(parts);
-            return result;
-        }
-
-        #endregion Public Methods
-
-        #region Private Methods
-
-        private static string GetOutput(IEnumerable<Part> parts)
-        {
-            var result = new StringBuilder();
-
-            var orderedParts = parts
-                .OrderBy(p => p.Index).ToArray();
-
-            foreach (var orderedPart in orderedParts)
-            {
-                result.Append(orderedPart.Shrinked);
-            }
-
-            return result.ToString();
-        }
-
-        private static IEnumerable<Part> GetParts(string value, int maxLength, bool leaveWhitespaces)
-        {
-            var input = value?.Trim();
-
-            if (!input.IsEmpty()
-                && (!leaveWhitespaces || maxLength == 0 || input.Length > maxLength))
-            {
-                var parts = Regex.Split(
-                    input: input,
-                    pattern: ShrinkSplitAt,
-                    options: RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace | RegexOptions.Multiline)
-                    .Select(p => p.Trim())
-                    .Where(p => !p.IsEmpty()).ToArray();
-
-                var index = 0;
-
-                foreach (var part in parts)
+            result = ShrinkSplitAtRegex().Split(input)
+                .Select(p => p.Trim())
+                .Where(p => !p.IsEmpty())
+                .Select((p, index) => new Part
                 {
-                    var result = new Part
-                    {
-                        Given = part,
-                        Index = index++,
-                    };
-
-                    yield return result;
-                }
-            }
+                    Given = p,
+                    Index = index,
+                }).ToArray();
         }
 
-        private static void SetShrinkeds(IEnumerable<Part> parts, int maxLength, bool toCamelCases)
+        return result;
+    }
+
+    private static void SetShrinkeds(Part[] parts, int maxLength, bool toCamelCases)
+    {
+        var givenLength = (double)parts.Sum(p => p.Given.Length);
+        var shrinkedLength = maxLength;
+
+        // Materialized once, otherwise the ordering would be evaluated again for every part
+        var orderedParts = parts
+            .Where(p => !p.Given.IsEmpty())
+            .OrderBy(p => p.Index == 0)
+            .ThenBy(p => p.Given.Length).ToArray();
+
+        for (var position = 0; position < orderedParts.Length; position++)
         {
-            var givenLength = (double)parts.Sum(p => p.Given.Length);
-            var shrinkedLength = maxLength;
+            var orderedPart = orderedParts[position];
 
-            var orderedParts = parts
-                .Where(p => !p.Given.IsEmpty())
-                .OrderBy(p => p.Index == 0)
-                .ThenBy(p => p.Given.Length);
+            orderedPart.Shrinked = ShrinkRemoveRegex().Replace(
+                input: orderedPart.Given.Trim(),
+                replacement: string.Empty);
 
-            foreach (var orderedPart in orderedParts)
+            // A maximum length of 0 means that the length is not limited
+            if (maxLength > 0)
             {
-                orderedPart.Shrinked = Regex.Replace(
-                    input: orderedPart.Given.Trim(),
-                    pattern: ShrinkRemove,
-                    replacement: string.Empty,
-                    options: RegexOptions.IgnoreCase | RegexOptions.Multiline);
-
-                var parthLength = orderedPart != orderedParts.Last()
-                    ? Convert.ToInt32(Math.Floor(orderedPart.Given.Length / givenLength * shrinkedLength))
+                var partLength = position < orderedParts.Length - 1
+                    ? (int)Math.Floor(orderedPart.Given.Length / givenLength * shrinkedLength)
                     : shrinkedLength;
 
-                if (orderedPart.Shrinked.Length > parthLength)
+                if (orderedPart.Shrinked.Length > partLength)
                 {
-                    orderedPart.Shrinked = orderedPart.Shrinked.Substring(
-                        startIndex: 0,
-                        length: parthLength);
+                    orderedPart.Shrinked = orderedPart.Shrinked[..partLength];
                 }
-
-                if (toCamelCases
-                    && orderedPart.Index > 0
-                    && orderedPart.Shrinked.Length > 0)
-                {
-                    orderedPart.Shrinked = orderedPart.Shrinked.ToCamelCases();
-                }
-
-                givenLength -= orderedPart.Given.Length;
-                shrinkedLength -= orderedPart.Shrinked.Length;
             }
-        }
 
-        #endregion Private Methods
+            if (toCamelCases
+                && orderedPart.Index > 0
+                && orderedPart.Shrinked.Length > 0)
+            {
+                orderedPart.Shrinked = orderedPart.Shrinked.ToCamelCases();
+            }
+
+            givenLength -= orderedPart.Given.Length;
+            shrinkedLength -= orderedPart.Shrinked.Length;
+        }
     }
+
+    // CultureInvariant avoids culture specific case mappings, e.g. i/İ in tr-TR
+    [GeneratedRegex(ShrinkRemovePattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex ShrinkRemoveRegex();
+
+    [GeneratedRegex(ShrinkSplitAtPattern, RegexOptions.CultureInvariant)]
+    private static partial Regex ShrinkSplitAtRegex();
+
+    #endregion Private Methods
 }

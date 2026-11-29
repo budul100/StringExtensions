@@ -1,15 +1,14 @@
-﻿namespace StringExtensions.Models
+﻿namespace StringExtensions.Models;
+
+internal sealed class Part
 {
-    internal class Part
-    {
-        #region Public Properties
+    #region Public Properties
 
-        public string Given { get; set; }
+    public string Given { get; set; } = string.Empty;
 
-        public int Index { get; set; }
+    public int Index { get; set; }
 
-        public string Shrinked { get; set; }
+    public string Shrinked { get; set; } = string.Empty;
 
-        #endregion Public Properties
-    }
+    #endregion Public Properties
 }
